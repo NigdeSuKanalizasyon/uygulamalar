@@ -57,4 +57,11 @@ const UYGULAMALAR = [
     link: "https://nigdesukanalizasyon.github.io/istasyon-haritasi/",
     simge: "harita",
   },
+  {
+    ad: "Klor İzleme",
+    aciklama: "Haftalık klor örneği noktaları ve kayıtları",
+    link: "https://klor-izleme.su-kanalizasyon.workers.dev/",
+    simge: "su",
+    disarida: true,
+  },
 ];
