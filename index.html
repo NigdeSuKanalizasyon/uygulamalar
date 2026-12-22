@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
   <link rel="apple-touch-icon" href="logo-180.png">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#143F31">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Uygulamalar">
@@ -22,9 +22,8 @@
 
   <style>
     /* ================= Renkler =================
-       Bilgisayarda her zaman beyaz zemin. Telefonda telefonun moduna uyar: açık moddaysa beyaz,
-       koyu moddaysa aşağıdaki koyu renkler. Koyu renkleri biz veriyoruz ki telefonun tarayıcısı
-       sayfayı kendi bildiği gibi karartmasın. (pointer: coarse = parmakla kullanılan ekran) */
+       Sayfa her yerde ve her zaman açık renklidir; koyu mod yoktur. "only light" satırları,
+       koyu moddaki telefonun tarayıcısı sayfayı kendi karartmasın diyedir (Chrome buna uyar). */
     :root {
       --zemin: #FFFFFF;
       --yuzey: #FFFFFF;
@@ -40,26 +39,11 @@
       --odak: #2B7A9E;
       --bildirim-zemin: #16302B;
       --bildirim-yazi: #FFFFFF;
-      color-scheme: light dark;
+      color-scheme: only light;
     }
-    @media not all and (pointer: coarse) {
-      :root { color-scheme: only light; }
-    }
-    @media (prefers-color-scheme: dark) and (pointer: coarse) {
-      :root {
-        --zemin: #0F1715;
-        --yuzey: #17211E;
-        --murekkep: #E6EFEB;
-        --soluk: #9DB0A9;
-        --boru: #86CFAF;
-        --cizgi: #263430;
-        --vurgu-zemin: #20332C;
-        --simge-zemin: #1F6B4F;
-        --dugme-zemin: #2A7A5C;
-        --odak: #7CC4E0;
-        --bildirim-zemin: #E6EFEB;
-        --bildirim-yazi: #0F1715;
-      }
+    /* Bazı tarayıcılar "koyu modu site kendisi çözüyor mu" diye bu bölüme bakar; cevabımız yine açık renk */
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: only light; --zemin: #FFFFFF; --murekkep: #16302B; }
     }
 
     * { box-sizing: border-box; }
