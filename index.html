@@ -404,7 +404,8 @@
       </header>
 
       <main>
-        <!-- Telefona yükleme şeridi. Sadece tarayıcıdan açılınca ve yüklenebilir olduğunda görünür. -->
+        <!-- Yükleme şeridi. Sadece Mağaza sekmesinde, tarayıcıdan açılınca ve yüklenebilir olduğunda görünür. -->
+        <div id="yukle-alani" hidden>
         <div class="yukle-serit" id="yukle-serit" hidden>
           <img src="simge-192.png" alt="">
           <div class="yazi">
@@ -415,6 +416,7 @@
             <button type="button" class="dugme" id="yukle-dugme">Yükle</button>
             <button type="button" class="dugme-yazi" id="yukle-kapat">Şimdi değil</button>
           </div>
+        </div>
         </div>
 
         <section id="bolum-benim" aria-labelledby="sekme-basligi"></section>
@@ -694,6 +696,7 @@
     function sekmeGoster(sekme, odakla) {
       document.getElementById('bolum-benim').hidden = sekme !== 'benim';
       document.getElementById('bolum-magaza').hidden = sekme !== 'magaza';
+      document.getElementById('yukle-alani').hidden = sekme !== 'magaza'; // yükleme şeridi sadece Mağaza'da
       document.getElementById('sekme-basligi').textContent = SEKME_BASLIK[sekme];
       document.querySelectorAll('.alt-menu button').forEach(function (b) {
         if (b.dataset.sekme === sekme) b.setAttribute('aria-current', 'page');
