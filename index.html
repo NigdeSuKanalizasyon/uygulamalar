@@ -22,8 +22,9 @@
 
   <style>
     /* ================= Renkler =================
-       Telefon/bilgisayar açık moddaysa beyaz zemin, koyu moddaysa aşağıdaki koyu renkler.
-       Koyu renkleri biz veriyoruz ki tarayıcı sayfayı kendi bildiği gibi karartmasın. */
+       Bilgisayarda her zaman beyaz zemin. Telefonda telefonun moduna uyar: açık moddaysa beyaz,
+       koyu moddaysa aşağıdaki koyu renkler. Koyu renkleri biz veriyoruz ki telefonun tarayıcısı
+       sayfayı kendi bildiği gibi karartmasın. (pointer: coarse = parmakla kullanılan ekran) */
     :root {
       --zemin: #FFFFFF;
       --yuzey: #FFFFFF;
@@ -41,7 +42,10 @@
       --bildirim-yazi: #FFFFFF;
       color-scheme: light dark;
     }
-    @media (prefers-color-scheme: dark) {
+    @media not all and (pointer: coarse) {
+      :root { color-scheme: only light; }
+    }
+    @media (prefers-color-scheme: dark) and (pointer: coarse) {
       :root {
         --zemin: #0F1715;
         --yuzey: #17211E;
