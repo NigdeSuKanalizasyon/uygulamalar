@@ -12,17 +12,16 @@
   Sadece bu klasörün dosyalarına karışır. İçeride açılan uygulamalara dokunmaz.
 */
 
-const ONBELLEK = "uygulamalar-v5";
+const ONBELLEK = "uygulamalar-v6";
 const DOSYALAR = [
   "./",
   "./index.html",
   "./uygulamalar.js",
   "./manifest.webmanifest",
-  "./simge-180.png",
-  "./simge-192.png",
-  "./simge-512.png",
-  "./simge-512-maskable.png",
-  "./logo.png",
+  "./logo-180.png",
+  "./logo-192.png",
+  "./logo-512.png",
+  "./logo-512-maskable.png",
 ];
 
 // Kurulumda dosyaların kopyası alınır

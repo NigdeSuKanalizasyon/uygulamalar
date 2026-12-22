@@ -8,9 +8,10 @@
 
   <!-- Telefonda "Ana ekrana ekle" denince çıkan simge ve ad -->
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="simge-192.png">
-  <link rel="apple-touch-icon" href="simge-180.png">
-  <meta name="theme-color" content="#1F6B4F">
+  <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+  <link rel="apple-touch-icon" href="logo-180.png">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#143F31">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Uygulamalar">
 
@@ -21,8 +22,8 @@
 
   <style>
     /* ================= Renkler =================
-       Zemin, Niğde Belediyesi logosunun beyazı. Sayfa her zaman açık renkte kalır
-       (telefon/bilgisayar koyu temada olsa da); logo beyaz zeminde aslıyla durur. */
+       Telefon/bilgisayar açık moddaysa beyaz zemin, koyu moddaysa aşağıdaki koyu renkler.
+       Koyu renkleri biz veriyoruz ki tarayıcı sayfayı kendi bildiği gibi karartmasın. */
     :root {
       --zemin: #FFFFFF;
       --yuzey: #FFFFFF;
@@ -38,7 +39,23 @@
       --odak: #2B7A9E;
       --bildirim-zemin: #16302B;
       --bildirim-yazi: #FFFFFF;
-      color-scheme: light;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --zemin: #0F1715;
+        --yuzey: #17211E;
+        --murekkep: #E6EFEB;
+        --soluk: #9DB0A9;
+        --boru: #86CFAF;
+        --cizgi: #263430;
+        --vurgu-zemin: #20332C;
+        --simge-zemin: #1F6B4F;
+        --dugme-zemin: #2A7A5C;
+        --odak: #7CC4E0;
+        --bildirim-zemin: #E6EFEB;
+        --bildirim-yazi: #0F1715;
+      }
     }
 
     * { box-sizing: border-box; }
@@ -57,6 +74,9 @@
     [hidden] { display: none !important; }
     :focus-visible { outline: 3px solid var(--odak); outline-offset: 3px; }
 
+    /* ================= Açılış efekti (portal) ================= */
+    #portal { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 100; }
+
     /* ================= Ana sayfa ================= */
     .sayfa {
       max-width: 640px;
@@ -70,12 +90,12 @@
       gap: 14px;
       margin-bottom: 28px;
     }
-    /* Logo kendi renkleriyle, sayfanın beyaz zemininde durur (renklerine dokunulmaz).
-       Logo yatay olduğu için genişliği yüksekliğine göre kendiliğinden ayarlanır. */
+    /* Uygulamanın kendi logosu: üç uygulama karesi ve bir su damlası */
     .logo {
-      width: auto;
-      height: 56px;
-      object-fit: contain;
+      width: 60px;
+      height: 60px;
+      border-radius: 17px;
+      background: var(--simge-zemin);
       flex: none;
     }
     .kurum {
@@ -225,7 +245,6 @@
       width: 48px;
       height: 48px;
       border-radius: 12px;
-      border: 1px solid var(--cizgi); /* simge beyaz; açık zeminde kenarı belli olsun */
     }
     .yukle-serit .yazi strong { display: block; font-size: 16px; line-height: 1.25; }
     .yukle-serit .yazi span { display: block; margin-top: 2px; font-size: 14px; color: var(--soluk); }
@@ -302,7 +321,7 @@
       gap: 8px;
       min-height: calc(52px + env(safe-area-inset-top));
       padding: env(safe-area-inset-top) 12px 0 4px;
-      background: #1F6B4F;
+      background: #143F31;
       color: #FFFFFF;
     }
     .geri {
@@ -378,7 +397,7 @@
     @media (max-width: 420px) {
       .sayfa { padding-left: 16px; padding-right: 16px; }
       .baslik { gap: 12px; margin-bottom: 24px; }
-      .logo { height: 48px; }
+      .logo { width: 56px; height: 56px; border-radius: 16px; }
       .kart { gap: 12px; padding: 12px; }
       .kart .simge { width: 42px; height: 42px; }
       .dugme { min-width: 68px; padding: 8px 14px; }
@@ -392,11 +411,152 @@
   </style>
 </head>
 <body>
+  <!-- =====================================================================
+       Açılış efekti: sayfa, logodaki su damlasının içinden geçerek açılır.
+       Ana ekrandan her açılışta, tarayıcı sekmesinde ise bir kez oynar.
+       Dokununca atlanır. Telefonda "animasyonları azalt" açıksa hiç oynamaz.
+       Bir aksilik olursa 4 saniyede kendiliğinden kalkar, sayfayı kapatmaz.
+       ===================================================================== -->
+  <script>
+    (function () {
+      var ZEMIN = '#143F31', SU = '#A9DDEB';
+      var yuklu = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
+      if (!yuklu) {
+        try {
+          if (sessionStorage.getItem('uygulamalar.portal')) return;
+          sessionStorage.setItem('uygulamalar.portal', '1');
+        } catch (e) { /* hafıza kapalı: efekt yine oynar */ }
+      }
+
+      var tuval = document.createElement('canvas');
+      var c = tuval.getContext && tuval.getContext('2d');
+      if (!c || !window.Path2D) return;
+      tuval.id = 'portal';
+      tuval.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(tuval);
+
+      // Logo 512 birimlik bir karede çizili. DX, DY: damlanın yuvarlak kısmının ortası, DR: yarıçapı.
+      var DX = 330.0, DY = 187.0, DR = 57.0;
+      var damla = new Path2D('M330.0 106.0C330.0 106.0 273.0 132.8 273.0 187.0A57.0 57.0 0 0 0 387.0 187.0C387.0 132.8 330.0 106.0 330.0 106.0Z');
+      var KARELER = [[122.0, 122.0], [122.0, 270.0], [270.0, 270.0]], KENAR = 120, KOSE = 32;
+      var BEKLE = 260, GEC = 1000;   // milisaniye: logo durur, sonra damladan geçilir
+      var bitti = false, basla = 0;
+
+      function arasi(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+      function yumusak(x) { x = arasi(x); return x * x * (3 - 2 * x); }
+      function kare(x, y) {
+        c.beginPath();
+        c.moveTo(x + KOSE, y);
+        c.arcTo(x + KENAR, y, x + KENAR, y + KENAR, KOSE);
+        c.arcTo(x + KENAR, y + KENAR, x, y + KENAR, KOSE);
+        c.arcTo(x, y + KENAR, x, y, KOSE);
+        c.arcTo(x, y, x + KENAR, y, KOSE);
+        c.fill();
+      }
+
+      // geri: 0-1 arası, hamle öncesi hafif geri çekilme. u: 0-1 arası, damladan geçiş.
+      function ciz(geri, u) {
+        var W = window.innerWidth, H = window.innerHeight, n = Math.min(window.devicePixelRatio || 1, 2.5);
+        var gw = Math.round(W * n), gh = Math.round(H * n);
+        if (tuval.width !== gw || tuval.height !== gh) { tuval.width = gw; tuval.height = gh; }
+        var ilk = Math.min(176, W * 0.44) / 512 * (1 - 0.07 * yumusak(geri));
+        var son = Math.sqrt(W * W + H * H) / 2 * 1.1 / DR;
+        var olcek = ilk * Math.pow(son / ilk, Math.pow(u, 1.6));
+        var kay = yumusak(u * 1.5);
+        var px = (W / 2 + (DX - 256) * ilk) * (1 - kay) + W / 2 * kay;
+        var py = (H * 0.48 + (DY - 256) * ilk) * (1 - kay) + H / 2 * kay;
+        var acik = yumusak((u - 0.04) / 0.4);   // damla ne kadar saydam
+
+        c.setTransform(n, 0, 0, n, 0, 0);
+        c.globalAlpha = 1;
+        c.globalCompositeOperation = 'source-over';
+        c.fillStyle = ZEMIN;
+        c.fillRect(0, 0, W, H);
+
+        c.translate(px, py);
+        c.scale(olcek, olcek);
+        c.translate(-DX, -DY);
+
+        c.globalAlpha = 1 - yumusak((u - 0.12) / 0.4);
+        c.fillStyle = '#FFFFFF';
+        KARELER.forEach(function (k) { kare(k[0], k[1]); });
+
+        // Damlanın içini delip sayfayı göster; su rengi yavaşça saydamlaşır
+        c.globalCompositeOperation = 'destination-out';
+        c.globalAlpha = 1;
+        c.fill(damla);
+        c.globalCompositeOperation = 'source-over';
+        c.fillStyle = SU;
+        c.globalAlpha = 1 - acik;
+        c.fill(damla);
+
+        // Kenardaki su ışıltısı ve içeri doğru halkalar (derinlik hissi)
+        c.strokeStyle = SU;
+        c.lineJoin = 'round';
+        var sonuk = 1 - u;
+        [[3, 0.95], [10, 0.32], [24, 0.14]].forEach(function (k) {
+          c.lineWidth = k[0] * (0.4 + 1.6 * u) / olcek;
+          c.globalAlpha = k[1] * arasi(u * 8) * Math.sqrt(sonuk);
+          c.stroke(damla);
+        });
+        for (var i = 1; i <= 3; i++) {
+          var f = 1 - 0.17 * i * (1 - 0.35 * u);
+          c.save();
+          c.translate(DX, DY);
+          c.scale(f, f);
+          c.translate(-DX, -DY);
+          c.lineWidth = 2.5 / (olcek * f);
+          c.globalAlpha = 0.5 / i * acik * sonuk;
+          c.stroke(damla);
+          c.restore();
+        }
+
+        // Sayfa önce uzakta, damlanın içinde küçük görünür; damla büyüdükçe yaklaşıp yerine oturur
+        var sayfa = document.querySelector('.sayfa');
+        if (sayfa) {
+          var ham = DR * 2 * olcek * 1.02 / Math.min(W, 640);
+          var b = ham / Math.pow(1 + Math.pow(ham, 6), 1 / 6);
+          b += (1 - b) * yumusak((u - 0.72) / 0.28);
+          var orta = H * 0.21;
+          sayfa.style.transformOrigin = '50% ' + orta.toFixed(1) + 'px';
+          var bagli = 1 - yumusak((u - 0.4) / 0.55);   // 1: damlanın ortasında, 0: kendi yerinde
+          sayfa.style.transform = 'translate(' + ((px - W / 2) * bagli).toFixed(2) + 'px,' + ((py - orta) * bagli).toFixed(2) + 'px) scale(' + b.toFixed(4) + ')';
+        }
+      }
+
+      function bitir() {
+        if (bitti) return;
+        bitti = true;
+        tuval.remove();
+        var sayfa = document.querySelector('.sayfa');
+        if (sayfa) { sayfa.style.transform = ''; sayfa.style.transformOrigin = ''; }
+      }
+      function adim(simdi) {
+        if (bitti) return;
+        if (!basla) basla = simdi;
+        var gecen = simdi - basla;
+        if (gecen >= BEKLE + GEC) { bitir(); return; }
+        try { ciz(gecen / BEKLE, arasi((gecen - BEKLE) / GEC)); } catch (e) { bitir(); return; }
+        requestAnimationFrame(adim);
+      }
+
+      try { ciz(0, 0); } catch (e) { bitir(); return; }
+      setTimeout(bitir, 4000);
+      tuval.addEventListener('pointerdown', bitir);
+      document.addEventListener('DOMContentLoaded', function () {
+        var basladi = false;
+        function baslat() { if (!basladi) { basladi = true; requestAnimationFrame(adim); } }
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(baslat);
+        setTimeout(baslat, 600);     // yazı tipi gecikirse bekleme
+      });
+    })();
+  </script>
   <div id="kabuk">
     <div class="sayfa">
       <header class="baslik">
-        <!-- Niğde Belediyesi logosu (aslı, renklerine dokunulmadan). Dosya yoksa kendiliğinden gizlenir. -->
-        <img class="logo" src="logo.png" alt="Niğde Belediyesi logosu" onerror="this.remove()">
+        <!-- Uygulamanın logosu. Aynı çizim açılış efektinde (portal) ve logo-*.png dosyalarında da var. -->
+        <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect x="122.0" y="122.0" width="120" height="120" rx="32" fill="#FFFFFF"/><rect x="122.0" y="270.0" width="120" height="120" rx="32" fill="#FFFFFF"/><rect x="270.0" y="270.0" width="120" height="120" rx="32" fill="#FFFFFF"/><path d="M330.0 106.0C330.0 106.0 273.0 132.8 273.0 187.0A57.0 57.0 0 0 0 387.0 187.0C387.0 132.8 330.0 106.0 330.0 106.0Z" fill="#A9DDEB"/></svg>
         <div>
           <p class="kurum">Niğde Belediyesi Su ve Kanalizasyon Müdürlüğü</p>
           <h1 id="sekme-basligi">Uygulamalarım</h1>
@@ -407,7 +567,7 @@
         <!-- Yükleme şeridi. Sadece Mağaza sekmesinde, tarayıcıdan açılınca ve yüklenebilir olduğunda görünür. -->
         <div id="yukle-alani" hidden>
         <div class="yukle-serit" id="yukle-serit" hidden>
-          <img src="simge-192.png" alt="">
+          <img src="logo-192.png" alt="">
           <div class="yazi">
             <strong id="yukle-baslik">Telefona yükleyin</strong>
             <span id="yukle-aciklama">Ana ekrandan tek dokunuşla açılır.</span>
